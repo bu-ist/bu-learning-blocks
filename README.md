@@ -51,4 +51,6 @@ BU React Questions is also a standalone package that can be used independently o
 
 ## BU Navigation
 
-BULB uses the [core components from the BU Navigation plugin](https://github.com/bu-ist/bu-navigation-core-widget) to provide the lesson page navigation widget.  This package is installed through composer, and committed to the repo for ease of deployment.
+BULB uses the [core components from the BU Navigation plugin](https://github.com/bu-ist/bu-navigation-core-widget) to provide the lesson page navigation widget. The copy in `inc/bu-navigation-core-widget` is committed so the plugin deploys without a build step.
+
+That copy matches the one BU Navigation ships in `composer-includes/`: release 1.0.4 plus PHP 8 and caching fixes that are not in a core widget release yet. Running `composer install` replaces it with plain 1.0.4 and drops those fixes, so update it by copying the files from BU Navigation until the fixes are released upstream.
