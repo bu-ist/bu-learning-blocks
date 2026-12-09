@@ -5,3 +5,11 @@
 
 .distignore
 .gitignore
+/.buwp-local
+/.buwp-local.json
+/.travis.yml
+/.codeclimate.yml
+/phpunit
+/phpunit.xml.dist
+/phpcs.xml.dist
+/data-structure.md

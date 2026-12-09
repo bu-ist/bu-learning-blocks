@@ -14,7 +14,16 @@ import './frontend.scss';
 // Find all .bulb-question DOM containers, collect their data from window and render <Questions> into them.
 document.querySelectorAll( '.bulb-question' ).forEach( questionContainer => {
 	const questionId = questionContainer.id;
+
+	// Skip a container whose data is missing, so the questions after it still render.
+	if ( ! window[ questionId ] ) {
+		return;
+	}
+
 	const questionData = parseHTMLStrings( window[ questionId ] );
+	if ( ! questionData ) {
+		return;
+	}
 
 	ReactDOM.render(
 		<Question

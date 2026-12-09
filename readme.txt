@@ -2,8 +2,8 @@
 Contributors: carlosesilva, dannycrews, jdub233
 Tags: learning, teaching, education, online courses, boston university, bu
 Requires at least: 5.3.2
-Tested up to: 7.0
-Stable tag: 1.2.1
+Tested up to: 7.1
+Stable tag: 1.3.0
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -38,6 +38,18 @@ The plugin can be activated and deactivated, no custom posts will be deleted.  D
 Development takes place at https://github.com/bu-ist/bu-learning-blocks/
 
 == Changelog ==
+
+= 1.3.0 =
+* Question blocks generate their element id on the server and escape their inline style. Before this, a user who could edit a post could save a block id that ran script for anyone who viewed the page
+* Duplicated question blocks each show their own question instead of sharing one
+* Lesson page navigation counts and links only pages the visitor can read. Draft, pending and scheduled pages are left out, private pages appear only for users who can read them, and password-protected pages show no page navigation
+* The front-end script and styles load only on pages with a question block
+* The question blocks keep their editor styles in the editor canvas that WordPress 6.9 and later display in a frame
+* Lesson Pages can be restricted with BU Access Control when that plugin is active
+* Only administrators see the install notice after activation
+* The bundled navigation widget matches the copy BU Navigation ships, which fixes PHP 8 errors when BU Navigation is not active
+* The page navigation labels can be translated
+* Tested up to WordPress 7.1
 
 = 1.2.1 =
 * Register the lesson taxonomy before flushing rewrite rules on install, so lesson term archives resolve without a manual permalink re-save

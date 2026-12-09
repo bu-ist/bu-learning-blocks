@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "76331d979867739678dcb7f2a240ed69",
+    "content-hash": "a114be5e79232506eb3bc9b3ac3f8bcd",
     "packages": [
         {
             "name": "bu-ist/bu-navigation-core-widget",
-            "version": "1.0.2",
+            "version": "1.0.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bu-ist/bu-navigation-core-widget.git",
-                "reference": "9d3411ce405b632eb5d1f4b541fe7cbaa87bdc4b"
+                "reference": "a7fc9e0cf5309885fcb929fa5378b4e3ee3d623e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bu-ist/bu-navigation-core-widget/zipball/9d3411ce405b632eb5d1f4b541fe7cbaa87bdc4b",
-                "reference": "9d3411ce405b632eb5d1f4b541fe7cbaa87bdc4b",
+                "url": "https://api.github.com/repos/bu-ist/bu-navigation-core-widget/zipball/a7fc9e0cf5309885fcb929fa5378b4e3ee3d623e",
+                "reference": "a7fc9e0cf5309885fcb929fa5378b4e3ee3d623e",
                 "shasum": ""
             },
             "require": {
@@ -60,10 +60,10 @@
             ],
             "description": "Core data methods and widget logic for BU Navigation",
             "support": {
-                "source": "https://github.com/bu-ist/bu-navigation-core-widget/tree/1.0.2",
+                "source": "https://github.com/bu-ist/bu-navigation-core-widget/tree/1.0.4",
                 "issues": "https://github.com/bu-ist/bu-navigation-core-widget/issues"
             },
-            "time": "2021-03-05T21:30:53+00:00"
+            "time": "2021-10-26T16:05:00+00:00"
         },
         {
             "name": "composer/installers",
@@ -389,10 +389,10 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": [],
+    "stability-flags": {},
     "prefer-stable": false,
     "prefer-lowest": false,
-    "platform": [],
-    "platform-dev": [],
-    "plugin-api-version": "2.0.0"
+    "platform": {},
+    "platform-dev": {},
+    "plugin-api-version": "2.9.0"
 }

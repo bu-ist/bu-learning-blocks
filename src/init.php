@@ -18,6 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Enqueue editor and front end assets.
 require_once BULB_PLUGIN_DIR_PATH . 'src/enqueue-assets.php';
 
+// Markup shared by the question blocks.
+require_once BULB_PLUGIN_DIR_PATH . 'src/question-render.php';
+
 // Load dynamic blocks.
 require_once BULB_PLUGIN_DIR_PATH . 'src/blocks/bulb-cn/index.php';
 require_once BULB_PLUGIN_DIR_PATH . 'src/blocks/bulb-ma/index.php';
@@ -102,12 +105,12 @@ function bulb_admin_install_cpt() {
 		}
 	}
 
-	wp_safe_redirect( 'plugins.php' );
+	wp_safe_redirect( admin_url( 'plugins.php' ) );
 	exit;
 }
 
 /**
- * Load the cpt install dialog if we haven't already.
+ * Shows the post type install notice once, after activation.
  */
 if ( get_option( 'bulb_cpt_install_dialog' ) ) {
 	add_action( 'admin_notices', __NAMESPACE__ . '\load_cpt_install_dialog' );
@@ -120,6 +123,11 @@ if ( get_option( 'bulb_cpt_install_dialog' ) ) {
  * @since 0.0.6
  */
 function load_cpt_install_dialog() {
+	// Only users who can install the post types see the notice, so another
+	// user's visit to wp-admin does not use it up.
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
 	?>
 			<div id="message" class="updated notice">
 			<p>

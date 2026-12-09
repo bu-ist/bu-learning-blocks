@@ -2,16 +2,16 @@
 # This file is distributed under the GPL2+.
 msgid ""
 msgstr ""
-"Project-Id-Version: BU Learning Blocks 1.2.0\n"
+"Project-Id-Version: BU Learning Blocks 1.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bu-learning-blocks\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-07-15T00:13:11+00:00\n"
+"POT-Creation-Date: 2026-12-09T14:24:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: bu-learning-blocks\n"
 
 #. Plugin Name of the plugin
@@ -47,7 +47,7 @@ msgstr ""
 msgid "Please install and activate the Gutenberg plugin to use BU Learning Blocks."
 msgstr ""
 
-#: src/init.php:41
+#: src/init.php:44
 #: src/blocks/bulb-cn/index.js:22
 #: src/blocks/bulb-fitb/index.js:22
 #: src/blocks/bulb-ma/index.js:20
@@ -57,19 +57,19 @@ msgstr ""
 msgid "BULB"
 msgstr ""
 
-#: src/init.php:58
+#: src/init.php:61
 msgid "You do not have permission to install BU Learning Blocks post types."
 msgstr ""
 
-#: src/init.php:117
+#: src/init.php:134
 msgid "<strong>Welcome to BU Learning Blocks</strong>"
 msgstr ""
 
-#: src/init.php:125
+#: src/init.php:142
 msgid "Install Blocks and Pages"
 msgstr ""
 
-#: src/init.php:131
+#: src/init.php:148
 msgid "Install Blocks Only"
 msgstr ""
 
@@ -232,6 +232,31 @@ msgstr ""
 
 #: src/lesson-sidebar.php:74
 msgid "Settings"
+msgstr ""
+
+#: src/templates/pagination.php:12
+msgid "Lesson pages"
+msgstr ""
+
+#. translators: 1: current page number, 2: number of pages in the lesson.
+#: src/templates/pagination.php:16
+msgid "Page %1$d of %2$d"
+msgstr ""
+
+#: src/templates/pagination.php:23
+msgid "« First Page"
+msgstr ""
+
+#: src/templates/pagination.php:27
+msgid "‹ Previous Page"
+msgstr ""
+
+#: src/templates/pagination.php:41
+msgid "Next Page ›"
+msgstr ""
+
+#: src/templates/pagination.php:45
+msgid "Last Page »"
 msgstr ""
 
 #: src/blocks/bulb-cn/index.js:16
