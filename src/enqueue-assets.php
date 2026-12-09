@@ -9,68 +9,90 @@
 namespace BU\Plugins\LearningBlocks;
 
 /**
- * Enqueue Gutenberg block assets for both frontend + backend.
+ * Registers the front-end script and the shared block styles.
  *
- * `wp-element`: WordPress wrapper for React libraries.
+ * The front-end script loads React, so it is only enqueued on pages that show
+ * a question: by bulb_enqueue_frontend_assets() for a single post that contains
+ * one, and by bulb_render_question() for any other page that renders one.
+ *
+ * @since 1.3.0
+ */
+function bulb_register_assets() {
+	wp_register_script(
+		'bulb-frontend-js',
+		BULB_PLUGIN_URL . 'build/frontend/frontend.build.js',
+		array( 'wp-element', 'wp-i18n' ),
+		filemtime( BULB_PLUGIN_DIR_PATH . 'build/frontend/frontend.build.js' ),
+		true
+	);
+	wp_set_script_translations( 'bulb-frontend-js', 'bu-learning-blocks' );
+
+	wp_register_style(
+		'bulb-block-style-css',
+		BULB_PLUGIN_URL . 'build/frontend/frontend.css',
+		array(),
+		filemtime( BULB_PLUGIN_DIR_PATH . 'build/frontend/frontend.css' )
+	);
+}
+add_action( 'init', __NAMESPACE__ . '\bulb_register_assets' );
+
+/**
+ * Enqueues the front-end assets on a single post that contains a question block.
+ *
+ * Enqueuing here, before the content renders, puts the styles in the head.
+ *
+ * @since 1.3.0
+ */
+function bulb_enqueue_frontend_assets() {
+	if ( ! is_singular() ) {
+		return;
+	}
+
+	$post = get_post();
+	if ( $post && false !== strpos( $post->post_content, '<!-- wp:bulb/' ) ) {
+		wp_enqueue_script( 'bulb-frontend-js' );
+		wp_enqueue_style( 'bulb-block-style-css' );
+	}
+}
+add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\bulb_enqueue_frontend_assets' );
+
+/**
+ * Enqueues the block styles in the editor.
+ *
+ * Styles enqueued on this hook also load inside the iframed editor canvas that
+ * WordPress 6.9 and later use. Styles enqueued on enqueue_block_editor_assets
+ * do not.
  *
  * @since 0.0.1
  */
 function bulb_block_assets() {
-	// Frontend Scripts.
-	if ( ! is_admin() ) { // If not on an admin page, enqueue JavaScript for the front-end view.
-		wp_enqueue_script(
-			'bulb-frontend-js',
-			BULB_PLUGIN_URL . 'build/frontend/frontend.build.js', // Minified JS file, built with Webpack.
-			array( 'wp-element', 'wp-i18n' ), // Dependency 'wp-element' loads react and react-dom in the frontend view.
-			filemtime( plugin_dir_path( __DIR__ ) . 'build/frontend/frontend.build.js' ), // Gets file modification time for cache busting.
-			true // Enqueue the script in the footer.
-		);
+	if ( ! is_admin() ) {
+		return;
 	}
 
-	global $wp_version;
-	if ( version_compare( $wp_version, '5.0.0', '>=' ) ) {
-		wp_set_script_translations( 'bulb-frontend-js', 'bu-learning-blocks' );
-	}
-
-	// Shared Frontend/Editor Styles.
+	wp_enqueue_style( 'bulb-block-style-css' );
 	wp_enqueue_style(
-		'bulb-block-style-css',
-		BULB_PLUGIN_URL . 'build/frontend/frontend.css', // Block style CSS.
-		array(),
-		filemtime( plugin_dir_path( __DIR__ ) . 'build/frontend/frontend.css' ) // Gets file modification time for cache busting.
+		'bulb-block-editor-css',
+		BULB_PLUGIN_URL . 'build/blocks/blocks.css',
+		array( 'wp-edit-blocks' ),
+		filemtime( BULB_PLUGIN_DIR_PATH . 'build/blocks/blocks.css' )
 	);
 }
 add_action( 'enqueue_block_assets', __NAMESPACE__ . '\bulb_block_assets' );
 
 /**
- * Enqueue Gutenberg block assets for backend editor.
- *
- * `wp-blocks`: includes block type registration and related functions.
- * `wp-element`: includes the WordPress Element abstraction for describing the structure of your blocks.
- * `wp-i18n`: To internationalize the block's text.
+ * Enqueues the block editor script.
  *
  * @since 1.0.0
  */
 function bulb_block_editor_assets() {
 	wp_enqueue_script(
 		'bulb-block-js',
-		BULB_PLUGIN_URL . 'build/blocks/blocks.build.js', // Minified JS file, built with Webpack.
-		array( 'wp-blocks', 'wp-i18n', 'wp-element' ), // Dependencies, defined above.
-		filemtime( plugin_dir_path( __DIR__ ) . 'build/blocks/blocks.build.js' ), // Gets file modification time for cach busting.
-		true // Enqueue the script in the footer.
+		BULB_PLUGIN_URL . 'build/blocks/blocks.build.js',
+		array( 'wp-blocks', 'wp-i18n', 'wp-element', 'wp-block-editor', 'wp-components' ),
+		filemtime( BULB_PLUGIN_DIR_PATH . 'build/blocks/blocks.build.js' ),
+		true
 	);
-
-	global $wp_version;
-	if ( version_compare( $wp_version, '5.0.0', '>=' ) ) {
-		wp_set_script_translations( 'bulb-block-js', 'bu-learning-blocks' );
-	}
-
-	// Styles.
-	wp_enqueue_style(
-		'bulb-block-editor-css',
-		BULB_PLUGIN_URL . 'build/blocks/blocks.css', // Block editor CSS.
-		array( 'wp-edit-blocks' ), // Dependency to include the CSS after it.
-		filemtime( plugin_dir_path( __DIR__ ) . 'build/blocks/blocks.css' ) // Gets file modification time for cache busting.
-	);
+	wp_set_script_translations( 'bulb-block-js', 'bu-learning-blocks' );
 }
 add_action( 'enqueue_block_editor_assets', __NAMESPACE__ . '\bulb_block_editor_assets' );

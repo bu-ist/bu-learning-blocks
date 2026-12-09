@@ -122,7 +122,7 @@ class Navigation_Widget extends \WP_Widget {
 		global $post;
 
 		// Only display navigation widget for supported post types.
-		if ( ! in_array( $post->post_type, bu_navigation_supported_post_types(), true ) ) {
+		if ( ! $post || ! in_array( $post->post_type, bu_navigation_supported_post_types(), true ) ) {
 			return;
 		}
 
@@ -137,7 +137,7 @@ class Navigation_Widget extends \WP_Widget {
 		}
 
 		// Fetch markup.
-		$nav_list_markup = list_pages( $list_args );
+		$nav_list_markup = list_pages( apply_filters( 'widget_bu_pages_args', $list_args ) );
 
 		// Only output anything at all if there is existing markup from list_pages.
 		if ( empty( $nav_list_markup ) ) {
@@ -172,7 +172,7 @@ class Navigation_Widget extends \WP_Widget {
 
 		$instance['navigation_title']      = ( in_array( $new_instance['navigation_title'], $this->title_options, true ) ) ? $new_instance['navigation_title'] : 'none';
 		$instance['navigation_title_text'] = ( 'static' === $instance['navigation_title'] ) ? sanitize_text_field( $new_instance['navigation_title_text'] ) : '';
-		$instance['navigation_title_url']  = ( 'static' === $instance['navigation_title'] ) ? sanitize_text_field( $new_instance['navigation_title_url'] ) : '';
+		$instance['navigation_title_url']  = ( 'static' === $instance['navigation_title'] ) ? esc_url_raw( $new_instance['navigation_title_url'] ) : '';
 		$instance['navigation_style']      = ( in_array( $new_instance['navigation_style'], $this->styles, true ) ) ? $new_instance['navigation_style'] : 'site';
 
 		return $instance;
@@ -222,7 +222,7 @@ class Navigation_Widget extends \WP_Widget {
 			$filtered_title = apply_filters( 'widget_title', $instance['navigation_title_text'] );
 
 			// Wrap the title in an anchor tag if a URL was specified, otherwise just return the title.
-			return ( '' !== $instance['navigation_title_url'] ) ? sprintf( '<a class="content_nav_header" href="%s">%s</a>', $instance['navigation_title_url'], $filtered_title ) : $filtered_title;
+			return ( '' !== $instance['navigation_title_url'] ) ? sprintf( '<a class="content_nav_header" href="%s">%s</a>', esc_url( $instance['navigation_title_url'] ), $filtered_title ) : $filtered_title;
 		}
 
 		if ( 'section' === $instance['navigation_title'] ) {

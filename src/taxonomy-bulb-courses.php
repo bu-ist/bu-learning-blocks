@@ -1,17 +1,8 @@
 <?php
 /**
- * The main template file
+ * Template for a lesson's archive: its title and a list of its Lesson Pages.
  *
- * This is the most generic template file in a WordPress theme
- * and one of the two required files for a theme (the other being style.css).
- * It is used to display a page when nothing more specific matches a query.
- * E.g., it puts together the home page when no home.php file exists.
- *
- * @link https://developer.wordpress.org/themes/basics/template-hierarchy/
- *
- * @package WordPress
- * @subpackage Twenty_Nineteen
- * @since 1.0.0
+ * @package BU Learning Blocks
  */
 
 get_header();
@@ -19,7 +10,7 @@ get_header();
 
 <article class="bulb-archive-container">
 
-	<h1><strong>Lesson Title:</strong> <?php echo single_term_title(); ?></h1>
+	<h1><strong>Lesson Title:</strong> <?php single_term_title(); ?></h1>
 	<h3><?php single_term_title(); ?> Lesson Pages:</h3>
 	<?php
 
@@ -31,8 +22,8 @@ get_header();
 		'tax_query'      => array( // WPCS: slow query ok.
 			array(
 				'taxonomy' => 'bulb-courses',
-				'field'    => 'slug',
-				'terms'    => get_queried_object(),
+				'field'    => 'term_id',
+				'terms'    => get_queried_object_id(),
 			),
 		),
 	);
@@ -44,8 +35,8 @@ get_header();
 			$bulb_tax_query->the_post();
 			?>
 			<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
-			</br>
-			</br>
+			<br>
+			<br>
 			<?php
 		endwhile;
 	endif;

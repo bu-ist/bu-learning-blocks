@@ -29,10 +29,11 @@ require_once $_tests_dir . '/includes/functions.php';
 define( 'GUTENBERG_LOAD_VENDOR_SCRIPTS', false );
 
 /**
- * Manually load the plugin being tested.
+ * Loads the plugin with the lesson post type installed.
  */
 function _manually_load_plugin() {
-	require dirname( dirname( __FILE__ ) ) . '/plugin.php';
+	update_option( 'bulb_cpt_install', 1 );
+	require dirname( dirname( __FILE__ ) ) . '/bu-learning-blocks.php';
 }
 tests_add_filter( 'muplugins_loaded', '_manually_load_plugin' );
 

@@ -9,7 +9,7 @@
  * Author URI: http://www.bu.edu/
  * Text Domain: bu-learning-blocks
  * Domain Path: /languages
- * Version: 1.1.4
+ * Version: 1.3.0
  * License: GPL2+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  *
@@ -97,8 +97,10 @@ function bulb_init_plugin() {
 		require __DIR__ . '/inc/bu-navigation-core-widget/src/data-widget.php';
 		require __DIR__ . '/inc/bu-navigation-core-widget/src/filters.php';
 
-		// At BU this is defined in wp-config.php, so it must be independently declared.
-		define( 'BU_NAVIGATION_LINK_POST_TYPE', 'link' );
+		// BU defines this in wp-config.php. Other sites need it for the bundled widget.
+		if ( ! defined( 'BU_NAVIGATION_LINK_POST_TYPE' ) ) {
+			define( 'BU_NAVIGATION_LINK_POST_TYPE', 'link' );
+		}
 
 		add_action( 'widgets_init', function() {
 			register_widget( 'BU\Plugins\Navigation\Navigation_Widget' );

@@ -117,6 +117,26 @@ function register_learning_module_post_type() {
 add_action( 'init', __NAMESPACE__ . '\register_learning_module_post_type' );
 
 /**
+ * Adds Lesson Pages to the post types BU Access Control can restrict.
+ *
+ * BU Access Control reads its post types from this filter and supports pages
+ * and attachments by default. This file only loads on sites where the lesson
+ * post type is installed. Without BU Access Control the filter never runs.
+ *
+ * @since 1.3.0
+ *
+ * @param array $post_types Supported post type slugs.
+ * @return array Post type slugs including the lesson post type.
+ */
+function add_acl_support( $post_types ) {
+	if ( ! in_array( 'bulb-learning-module', (array) $post_types, true ) ) {
+		$post_types[] = 'bulb-learning-module';
+	}
+	return $post_types;
+}
+add_filter( 'bu_acl_supported_post_types', __NAMESPACE__ . '\add_acl_support' );
+
+/**
  * Flush rewrite rules for CPT
  *
  * @since 0.0.4
@@ -128,44 +148,76 @@ function bulb_flush_rewrites() {
 register_activation_hook( BULB_PLUGIN_FILE_PATH, __NAMESPACE__ . '\bulb_flush_rewrites' );
 
 /**
- * Add pagination to the post markup for the custom post type.
+ * Appends page navigation to a single Lesson Page.
+ *
+ * A lesson is a top-level Lesson Page and its child pages, in menu order.
+ * Only pages the current visitor can read are counted and linked: published
+ * pages, plus private ones for users who can read private posts.
  *
  * @param string $content The rendered post content.
- * @return string Post content with pagination markup appended.
+ * @return string Post content with the page navigation appended.
  */
 function bulb_add_pagination( $content ) {
-	global $post;
+	$post = get_post();
 
-	// Only display pagination on bulb type posts.
-	if ( 'bulb-learning-module' !== $post->post_type ) {
+	if ( ! $post || 'bulb-learning-module' !== $post->post_type ) {
 		return $content;
 	}
 
-	$current_post_id = get_the_ID();
+	// Leave other views of the post alone, such as excerpts in an archive.
+	if ( ! is_singular( 'bulb-learning-module' ) || get_queried_object_id() !== $post->ID ) {
+		return $content;
+	}
 
-	// Navigate the hierarchical custom post type.
-	$module_parent        = ( 0 === $post->post_parent ? $post->ID : $post->post_parent );
-	$child_args           = array(
-		'post_type'   => 'bulb-learning-module',
-		'post_parent' => $module_parent,
-		'orderby'     => 'menu_order',
-		'order'       => 'ASC',
+	if ( post_password_required( $post ) ) {
+		return $content;
+	}
+
+	$statuses  = array( 'publish' );
+	$post_type = get_post_type_object( 'bulb-learning-module' );
+	if ( $post_type && current_user_can( $post_type->cap->read_private_posts ) ) {
+		$statuses[] = 'private';
+	}
+
+	$module_parent = $post->post_parent ? (int) $post->post_parent : $post->ID;
+	$module_ids    = array();
+
+	if ( in_array( get_post_status( $module_parent ), $statuses, true ) ) {
+		$module_ids[] = $module_parent;
+	}
+
+	$children   = new \WP_Query(
+		array(
+			'post_type'      => 'bulb-learning-module',
+			'post_parent'    => $module_parent,
+			'post_status'    => $statuses,
+			'orderby'        => 'menu_order',
+			'order'          => 'ASC',
+			// phpcs:ignore WordPress.VIP.PostsPerPage.posts_per_page_posts_per_page -- Page numbers need every page in the lesson.
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+		)
 	);
-	$module_ids           = array( $module_parent );
-	$module_ids           = array_merge( $module_ids, array_keys( get_children( $child_args ) ) );
+	$module_ids = array_merge( $module_ids, array_map( 'intval', $children->posts ) );
+
+	$current_post_id      = $post->ID;
 	$current_module_index = array_search( $current_post_id, $module_ids, true );
-	$total_pages          = count( $module_ids );
-	$range                = 2; // Adjust this value to set the number of pages that appear in the nav.
-	$showitems            = ( $range * 2 ) + 1;
+
+	if ( false === $current_module_index ) {
+		return $content;
+	}
+
+	$total_pages = count( $module_ids );
+	$range       = 2; // Number of page links shown on each side of the current page.
+	$showitems   = ( $range * 2 ) + 1;
 
 	ob_start();
 	include BULB_PLUGIN_DIR_PATH . 'src/templates/pagination.php';
-	$pagination = ob_get_contents();
-	ob_end_clean();
+	$pagination = ob_get_clean();
 
 	return $content . $pagination;
 }
-// Filter the post content to add pagination.
 add_filter( 'the_content', __NAMESPACE__ . '\bulb_add_pagination' );
 
 /**
@@ -218,7 +270,7 @@ function remove_bulb_attributes_panel() {
 	wp_enqueue_script(
 		'remove-panel-js',
 		BULB_PLUGIN_URL . 'src/remove_attributes_panel.js',
-		array(),
+		array( 'wp-data', 'wp-edit-post' ), // The script dispatches to the 'core/edit-post' store.
 		filemtime( plugin_dir_path( __DIR__ ) . 'src/remove_attributes_panel.js' ), // Gets file modification time for cache busting.
 		true // Enqueue the script in the footer.
 	);
